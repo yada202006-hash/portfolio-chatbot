@@ -1,10 +1,20 @@
 import json
+from functools import lru_cache
 
 from pathlib import Path
 
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.documents import Document
+
+
+EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+
+
+@lru_cache(maxsize=1)
+def get_embedding_model() -> HuggingFaceEmbeddings:
+    print("Loading embedding model...")
+    return HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_NAME)
 
 
 class VectorStore:
@@ -19,9 +29,7 @@ class VectorStore:
             "data/processed/chunks.json"
         )
 
-        self.embedding_model = (
-            "sentence-transformers/all-MiniLM-L6-v2"
-        )
+        self.embedding_model = EMBEDDING_MODEL_NAME
 
         self.embedding = None
 
@@ -42,13 +50,7 @@ class VectorStore:
 
     # Initialize embedding model
     def get_embedding(self):
-
-        print("Loading embedding model...")
-
-        self.embedding = HuggingFaceEmbeddings(
-            model_name=self.embedding_model
-        )
-
+        self.embedding = get_embedding_model()
         return self.embedding
 
     # Convert chunks into LangChain Documents

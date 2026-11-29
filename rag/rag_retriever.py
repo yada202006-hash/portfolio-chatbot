@@ -1,19 +1,18 @@
 from langchain_chroma import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.documents import Document
+from processing.embedding_genrator import EMBEDDING_MODEL_NAME, get_embedding_model
 
 class Retriever:
     def __init__(self):
         self.chroma_db = "data/vector_db"
         self.collection_name = "portfolio_knowledge"
-        self.embedding_model = ("sentence-transformers/all-MiniLM-L6-v2")
+        self.embedding_model = EMBEDDING_MODEL_NAME
         self.embedding = None
         self.vector_store = None
 
     # Initialize embedding model
     def get_embedding(self):
-        print("loading embedding model...")
-        self.embedding = HuggingFaceEmbeddings(model_name=self.embedding_model) 
+        self.embedding = get_embedding_model()
         return self.embedding
 
     # load existing vector store
